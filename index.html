@@ -1,0 +1,702 @@
+<!DOCTYPE html><html><head><style>html{font-family:'Google Sans Text Numerals','Google Sans Flex','Google Sans',sans-serif}button,input,select,textarea{font-family:inherit}</style></head><!DOCTYPE html><html><head><style>html{font-family:'Google Sans Text Numerals','Google Sans Flex','Google Sans',sans-serif}button,input,select,textarea{font-family:inherit}</style></head><!DOCTYPE html><html><head><style>html{font-family:'Google Sans Text Numerals','Google Sans Flex','Google Sans',sans-serif}button,input,select,textarea{font-family:inherit}</style></head><!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Zadání PIN kódu</title>
+  <style>
+    :root {
+      --bg-page: #f3f6f8;
+      --bg-surface: #ffffff;
+      --accent-blue: #1a61d6;
+      --accent-blue-pressed: #124bb0;
+      --border-blue: #4f84d6;
+      --text-navy: #162e52;
+      --text-muted: #6b7a89;
+      --dot-placeholder: #c6ced6;
+      --btn-pressed-bg: #e1e8f0;
+      --icon-pressed-bg: rgba(26, 97, 214, 0.12);
+      --error-border: #d94141;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-color: var(--bg-page);
+      color: var(--text-navy);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 390px;
+      min-height: 100dvh;
+      padding:
+        max(28px, calc(env(safe-area-inset-top) + 20px))
+        clamp(22px, 7.5vw, 32px)
+        max(24px, calc(env(safe-area-inset-bottom) + 18px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(28px, 4.5vh, 40px);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Horní část: avatar, nadpis, pole PIN, odkaz */
+    .header-block {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .top-logo {
+      margin-bottom: clamp(18px, 3.2vh, 26px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .top-logo img {
+      height: 52px;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .pin-label {
+      margin: 0 0 11px 0;
+      font-size: clamp(14px, 3.8vw, 15.5px);
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--text-muted);
+      text-align: center;
+      letter-spacing: -0.01em;
+    }
+
+    .pin-field {
+      width: 100%;
+      max-width: 306px;
+      height: clamp(50px, 7vh, 56px);
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-blue);
+      border-radius: 15px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .pin-field.is-focused {
+      box-shadow: 0 0 0 3px rgba(26, 97, 214, 0.1);
+    }
+
+    .pin-field.is-error {
+      border-color: var(--error-border);
+      animation: shake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .pin-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(4px, 1.5vw, 7px);
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .pin-slot {
+      width: clamp(14px, 3.8vw, 18px);
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pin-char {
+      font-size: clamp(18px, 4.8vw, 21px);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      color: var(--text-navy);
+      animation: dotPop 0.14s ease-out;
+    }
+
+    .pin-dot {
+      width: clamp(9px, 2.5vw, 11px);
+      height: clamp(9px, 2.5vw, 11px);
+      border-radius: 50%;
+      background-color: var(--text-navy);
+      flex-shrink: 0;
+      animation: dotPop 0.14s ease-out;
+    }
+
+    .pin-dot--placeholder {
+      background-color: var(--dot-placeholder);
+      animation: none;
+    }
+
+    .forgot-btn {
+      margin-top: clamp(18px, 3vh, 26px);
+      padding: 6px 14px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--accent-blue);
+      font-family: inherit;
+      font-size: clamp(14.5px, 4vw, 15.5px);
+      font-weight: 600;
+      line-height: 1.3;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+    }
+
+    .forgot-btn:active,
+    .forgot-btn.is-pressed {
+      background-color: var(--icon-pressed-bg);
+      color: var(--accent-blue-pressed);
+      transform: scale(0.97);
+    }
+
+    .forgot-btn:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    /* Číselná klávesnice 3x4 */
+    .keypad {
+      width: 100%;
+      max-width: 282px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      justify-items: center;
+      align-items: center;
+      column-gap: clamp(16px, 5.8vw, 26px);
+      row-gap: clamp(14px, 2.4vh, 20px);
+      flex-shrink: 0;
+    }
+
+    .key-btn {
+      width: clamp(64px, 19.2vw, 74px);
+      height: clamp(64px, 19.2vw, 74px);
+      border: none;
+      border-radius: 50%;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 0.12s ease, transform 0.1s ease, box-shadow 0.12s ease;
+    }
+
+    .key-btn:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 3px;
+    }
+
+    .key-btn--digit {
+      background-color: var(--bg-surface);
+      color: var(--text-navy);
+      font-size: clamp(25px, 7vw, 29px);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      box-shadow: 0 1px 2px rgba(22, 46, 82, 0.04);
+    }
+
+    .key-btn--digit:active,
+    .key-btn--digit.is-pressed {
+      background-color: var(--btn-pressed-bg);
+      box-shadow: none;
+      transform: scale(0.93);
+    }
+
+    .key-btn--action {
+      background-color: transparent;
+      color: var(--text-navy);
+    }
+
+    .key-btn--action:active,
+    .key-btn--action.is-pressed {
+      background-color: rgba(22, 46, 82, 0.09);
+      transform: scale(0.92);
+    }
+
+    .key-btn--submit {
+      background-color: transparent;
+      color: var(--accent-blue);
+    }
+
+    .key-btn--submit:active,
+    .key-btn--submit.is-pressed {
+      background-color: var(--icon-pressed-bg);
+      color: var(--accent-blue-pressed);
+      transform: scale(0.92);
+    }
+
+    .key-btn--action svg {
+      width: clamp(32px, 9vw, 37px);
+      height: clamp(23px, 6.5vw, 27px);
+      display: block;
+    }
+
+    .key-btn--submit svg {
+      width: clamp(30px, 8.5vw, 34px);
+      height: clamp(30px, 8.5vw, 34px);
+      display: block;
+    }
+
+    /* Dočasná zpětná vazba */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      max-width: calc(100vw - 32px);
+      padding: 10px 16px;
+      border-radius: 12px;
+      background-color: var(--text-navy);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 10;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @keyframes dotPop {
+      0% {
+        transform: scale(0.5);
+        opacity: 0.4;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @media (max-height: 600px) {
+      .app {
+        gap: 18px;
+        padding-top: 16px;
+        padding-bottom: 14px;
+      }
+      .top-logo {
+        margin-bottom: 12px;
+      }
+      .top-logo img {
+        height: 44px;
+      }
+      .forgot-btn {
+        margin-top: 12px;
+      }
+      .keypad {
+        row-gap: 10px;
+      }
+      .key-btn {
+        width: 58px;
+        height: 58px;
+      }
+    }
+    .splash-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 9999;
+      background-color: var(--bg-page);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .splash-overlay.is-visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .splash-overlay img {
+      height: 100dvh;
+      width: min(100vw, calc(100dvh * 9 / 16));
+      max-width: 100vw;
+      max-height: 100dvh;
+      aspect-ratio: 9 / 16;
+      object-fit: cover;
+      display: block;
+    }
+
+    @media (max-width: 500px) {
+      .splash-overlay img {
+        width: 100vw;
+        height: 100dvh;
+        aspect-ratio: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="splash-overlay is-visible" id="splash-overlay" aria-hidden="true">
+    <img src="reload.png" alt="" />
+  </div>
+
+  <main class="app" aria-label="Obrazovka pro zadání PIN kódu">
+    <section class="header-block">
+      <div class="top-logo">
+        <img src="csas-logo.png" alt="George" />
+      </div>
+
+      <p class="pin-label" id="pin-label">Přihlášení pomocí PIN kódu</p>
+
+      <div
+        class="pin-field"
+        id="pin-field"
+        role="textbox"
+        aria-readonly="true"
+        aria-labelledby="pin-label"
+        aria-live="polite"
+      >
+        <div class="pin-dots" id="pin-dots">
+          <span class="pin-dot pin-dot--placeholder" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <button type="button" class="forgot-btn" id="forgot-btn">
+        Zapomenutý PIN
+      </button>
+    </section>
+
+    <section class="keypad" aria-label="Číselná klávesnice">
+      <button type="button" class="key-btn key-btn--digit" data-digit="1" aria-label="1">1</button>
+      <button type="button" class="key-btn key-btn--digit" data-digit="2" aria-label="2">2</button>
+      <button type="button" class="key-btn key-btn--digit" data-digit="3" aria-label="3">3</button>
+
+      <button type="button" class="key-btn key-btn--digit" data-digit="4" aria-label="4">4</button>
+      <button type="button" class="key-btn key-btn--digit" data-digit="5" aria-label="5">5</button>
+      <button type="button" class="key-btn key-btn--digit" data-digit="6" aria-label="6">6</button>
+
+      <button type="button" class="key-btn key-btn--digit" data-digit="7" aria-label="7">7</button>
+      <button type="button" class="key-btn key-btn--digit" data-digit="8" aria-label="8">8</button>
+      <button type="button" class="key-btn key-btn--digit" data-digit="9" aria-label="9">9</button>
+
+      <button type="button" class="key-btn key-btn--action" id="backspace-btn" aria-label="Smazat znak">
+        <svg viewBox="0 0 38 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path
+            d="M11.6 1.5H33.5C35.1569 1.5 36.5 2.84315 36.5 4.5V21.5C36.5 23.1569 35.1569 24.5 33.5 24.5H11.6C10.6736 24.5 9.80494 24.0493 9.27125 23.2916L2.2 13.8Q1.4 13 2.2 12.2L9.27125 2.7084C9.80494 1.95071 10.6736 1.5 11.6 1.5Z"
+            fill="currentColor"
+          />
+          <path
+            d="M17.5 8.5L26.5 17.5M26.5 8.5L17.5 17.5"
+            stroke="#ffffff"
+            stroke-width="2.7"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+
+      <button type="button" class="key-btn key-btn--digit" data-digit="0" aria-label="0">0</button>
+
+      <button type="button" class="key-btn key-btn--submit" id="submit-btn" aria-label="Pokračovat">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path
+            d="M6 16H25M25 16L17.5 8.5M25 16L17.5 23.5"
+            stroke="currentColor"
+            stroke-width="3.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const MAX_PIN_LENGTH = 10;
+      const REVEAL_DURATION_MS = 1000;
+      const INITIAL_SPLASH_MS = 2000;
+      const SUBMIT_SPLASH_MS = 3700;
+      const REDIRECT_URL = "https://business-net.vercel.app/csas";
+      let entries = [];
+      let toastTimer = null;
+      let holdTimer = null;
+      let splashTimer = null;
+      let isSplashActive = true;
+      let isRedirecting = false;
+
+      const pinField = document.getElementById("pin-field");
+      const pinDots = document.getElementById("pin-dots");
+      const digitButtons = document.querySelectorAll(".key-btn--digit");
+      const backspaceBtn = document.getElementById("backspace-btn");
+      const submitBtn = document.getElementById("submit-btn");
+      const forgotBtn = document.getElementById("forgot-btn");
+      const toast = document.getElementById("toast");
+      const splashOverlay = document.getElementById("splash-overlay");
+
+      function showSplash(durationMs, onComplete) {
+        isSplashActive = true;
+        splashOverlay.classList.add("is-visible");
+        clearTimeout(splashTimer);
+        splashTimer = setTimeout(function () {
+          if (typeof onComplete === "function") {
+            onComplete();
+          } else {
+            splashOverlay.classList.remove("is-visible");
+            isSplashActive = false;
+          }
+        }, durationMs);
+      }
+
+      function updateFieldMeta() {
+        pinField.setAttribute(
+          "aria-label",
+          "Zadáno " + entries.length + " z " + MAX_PIN_LENGTH + " znaků"
+        );
+        pinField.classList.toggle("is-focused", entries.length > 0);
+      }
+
+      function renderPlaceholder() {
+        pinDots.innerHTML = "";
+        const placeholder = document.createElement("span");
+        placeholder.className = "pin-dot pin-dot--placeholder";
+        placeholder.setAttribute("aria-hidden", "true");
+        pinDots.appendChild(placeholder);
+        updateFieldMeta();
+      }
+
+      function maskEntry(entry) {
+        if (entry.masked) return;
+        entry.masked = true;
+        clearTimeout(entry.timerId);
+        entry.timerId = null;
+
+        if (entry.slot && entry.slot.parentNode === pinDots) {
+          entry.slot.innerHTML = "";
+          const dot = document.createElement("span");
+          dot.className = "pin-dot";
+          dot.setAttribute("aria-hidden", "true");
+          entry.slot.appendChild(dot);
+        }
+      }
+
+      function triggerFieldError() {
+        pinField.classList.remove("is-error");
+        void pinField.offsetWidth;
+        pinField.classList.add("is-error");
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove("is-visible");
+        }, 2200);
+      }
+
+      function flashButton(btn) {
+        if (!btn) return;
+        btn.classList.add("is-pressed");
+        setTimeout(function () {
+          btn.classList.remove("is-pressed");
+        }, 120);
+      }
+
+      function appendDigit(digit) {
+        if (entries.length >= MAX_PIN_LENGTH) {
+          triggerFieldError();
+          showToast("Dosažen limit: maximálně 10 znaků");
+          return;
+        }
+
+        if (entries.length === 0) {
+          pinDots.innerHTML = "";
+        }
+
+        const slot = document.createElement("span");
+        slot.className = "pin-slot";
+        slot.setAttribute("aria-hidden", "true");
+
+        const charEl = document.createElement("span");
+        charEl.className = "pin-char";
+        charEl.textContent = digit;
+        slot.appendChild(charEl);
+        pinDots.appendChild(slot);
+
+        const entry = {
+          value: digit,
+          masked: false,
+          slot: slot,
+          timerId: null
+        };
+
+        entry.timerId = setTimeout(function () {
+          maskEntry(entry);
+        }, REVEAL_DURATION_MS);
+
+        entries.push(entry);
+        updateFieldMeta();
+      }
+
+      function deleteDigit() {
+        if (entries.length === 0) return;
+        const removed = entries.pop();
+        clearTimeout(removed.timerId);
+        if (removed.slot && removed.slot.parentNode === pinDots) {
+          pinDots.removeChild(removed.slot);
+        }
+        if (entries.length === 0) {
+          renderPlaceholder();
+        } else {
+          updateFieldMeta();
+        }
+      }
+
+      function clearPin() {
+        if (entries.length === 0) return;
+        entries.forEach(function (entry) {
+          clearTimeout(entry.timerId);
+        });
+        entries = [];
+        renderPlaceholder();
+        showToast("Pole PIN kódu bylo vymazáno");
+      }
+
+      function submitPin() {
+        if (isSplashActive || isRedirecting) return;
+        if (entries.length === 0) {
+          triggerFieldError();
+          showToast("Zadejte prosím PIN kód");
+          return;
+        }
+        entries.forEach(maskEntry);
+        isRedirecting = true;
+        showSplash(SUBMIT_SPLASH_MS, function () {
+          window.location.href = REDIRECT_URL;
+        });
+      }
+
+      document.querySelectorAll("button").forEach(function (btn) {
+        btn.addEventListener("pointerdown", function () {
+          btn.classList.add("is-pressed");
+        });
+        ["pointerup", "pointerleave", "pointercancel"].forEach(function (evt) {
+          btn.addEventListener(evt, function () {
+            btn.classList.remove("is-pressed");
+          });
+        });
+      });
+
+      digitButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          appendDigit(btn.dataset.digit);
+        });
+      });
+
+      backspaceBtn.addEventListener("click", function () {
+        deleteDigit();
+      });
+
+      backspaceBtn.addEventListener("pointerdown", function () {
+        holdTimer = setTimeout(function () {
+          clearPin();
+        }, 550);
+      });
+
+      ["pointerup", "pointerleave", "pointercancel"].forEach(function (evt) {
+        backspaceBtn.addEventListener(evt, function () {
+          clearTimeout(holdTimer);
+        });
+      });
+
+      submitBtn.addEventListener("click", function () {
+        submitPin();
+      });
+
+      forgotBtn.addEventListener("click", function () {
+        showToast("Obnovení PIN kódu (demo)");
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (isSplashActive) return;
+        if (event.key >= "0" && event.key <= "9") {
+          event.preventDefault();
+          const btn = document.querySelector('.key-btn--digit[data-digit="' + event.key + '"]');
+          flashButton(btn);
+          appendDigit(event.key);
+        } else if (event.key === "Backspace") {
+          event.preventDefault();
+          flashButton(backspaceBtn);
+          deleteDigit();
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          flashButton(backspaceBtn);
+          clearPin();
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          flashButton(submitBtn);
+          submitPin();
+        }
+      });
+
+      renderPlaceholder();
+      showSplash(INITIAL_SPLASH_MS);
+    })();
+  </script>
+</body>
+</html>
